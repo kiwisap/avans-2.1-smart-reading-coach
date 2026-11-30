@@ -17,6 +17,22 @@ interface ProgressContextValue {
     progress: Progress | null; // null for teachers and while loading
     // Call after something that can earn XP. Shows "+XP" and new badges when there are any.
     refresh: () => Promise<void>;
+    // A student can switch the game off (feathers, badges, "+XP" messages). XP is still earned.
+    gameVisible: boolean;
+    setGameVisible: (visible: boolean) => void;
+}
+
+// The choice is per student and per browser. Storage can be missing or blocked: then the game
+// simply stays on.
+const gameKey = (userId: string) => `src_game_hidden_${userId}`;
+
+function readGameHidden(userId: string | null): boolean {
+    if (!userId) return false;
+    try {
+        return window.localStorage.getItem(gameKey(userId)) === '1';
+    } catch {
+        return false;
+    }
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -37,6 +53,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const [toasts, setToasts] = useState<XpToast[]>([]);
     const last = useRef<Stored | null>(null); // what the next refresh compares with
     const nextToastId = useRef(0);
+    const [hiddenFor, setHiddenFor] = useState<{ userId: string | null; hidden: boolean }>({
+        userId: studentId,
+        hidden: readGameHidden(studentId),
+    });
+    // Another student logs in on the same browser: read his own choice.
+    const gameHidden =
+        hiddenFor.userId === studentId ? hiddenFor.hidden : readGameHidden(studentId);
 
     useEffect(() => {
         if (!studentId || !token) return undefined;
@@ -83,13 +106,31 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         }
     }, [studentId, token, dismiss]);
 
+    const setGameVisible = useCallback(
+        (visible: boolean) => {
+            if (!studentId) return;
+            try {
+                if (visible) window.localStorage.removeItem(gameKey(studentId));
+                else window.localStorage.setItem(gameKey(studentId), '1');
+            } catch {
+                // Without storage the choice lasts until the page is reloaded.
+            }
+            setHiddenFor({ userId: studentId, hidden: !visible });
+        },
+        [studentId],
+    );
+
     const progress = stored && stored.userId === studentId ? stored.data : null;
-    const value = useMemo(() => ({ progress, refresh }), [progress, refresh]);
+    const gameVisible = !gameHidden;
+    const value = useMemo(
+        () => ({ progress, refresh, gameVisible, setGameVisible }),
+        [progress, refresh, gameVisible, setGameVisible],
+    );
 
     return (
         <ProgressContext.Provider value={value}>
             {children}
-            <XpToasts toasts={studentId ? toasts : []} onDismiss={dismiss} />
+            <XpToasts toasts={studentId && gameVisible ? toasts : []} onDismiss={dismiss} />
         </ProgressContext.Provider>
     );
 }

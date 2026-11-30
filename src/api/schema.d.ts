@@ -1433,6 +1433,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/advice/{bookId}/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Wave a tip of Bo away ("Niet voor mij")
+         * @description The title is not suggested again, and the AI model counts it as rejected. The reason is optional; teachers see how often each reason comes up.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Catalog id of the tip. */
+                    bookId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        reason?: "too_hard" | "too_long" | "not_interested" | "already_read" | "other" | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Dismissed. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid input. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not logged in, or the token is invalid or expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The role of this user is not allowed to do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Undo "Niet voor mij" for a tip */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Catalog id of the tip. */
+                    bookId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Restored. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid input. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not logged in, or the token is invalid or expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The role of this user is not allowed to do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reading-list": {
         parameters: {
             query?: never;
@@ -2112,6 +2252,17 @@ export interface components {
             email: string;
             /** @description Whether a reading profile was saved. */
             hasProfile: boolean;
+            /** @description Titles on the reading list. */
+            onList: number;
+            /** @description Titles on the reading list marked as read. */
+            read: number;
+            /** @description Feathers (XP) earned. */
+            xp: number;
+            /**
+             * Format: date-time
+             * @description Last time the student earned XP (profile, list, reading, rating); null if never.
+             */
+            lastActiveAt: string | null;
         };
         StudentOverview: {
             student: {
@@ -2205,6 +2356,18 @@ export interface components {
             bySource: {
                 ai: components["schemas"]["AdviceSourceStats"];
                 rules: components["schemas"]["AdviceSourceStats"];
+            };
+            /** @description Tips waved away with "Niet voor mij", in total and per reason. */
+            dismissed: {
+                total: number;
+                byReason: {
+                    too_hard: number;
+                    too_long: number;
+                    not_interested: number;
+                    already_read: number;
+                    other: number;
+                    none: number;
+                };
             };
         };
         Health: {

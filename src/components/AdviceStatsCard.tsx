@@ -106,6 +106,37 @@ export default function AdviceStatsCard({ reloadKey }: { reloadKey: number }) {
                             </div>
                         </dl>
 
+                        {/* "Niet voor mij": what did not work, and why. */}
+                        <div className="mb-3">
+                            <h3 className="h6 mb-1">
+                                <i className="bi bi-hand-thumbs-down me-2" aria-hidden="true" />
+                                {t('stats.dismissedTitle')}
+                            </h3>
+                            {stats.dismissed.total === 0 ? (
+                                <p className="small text-body-secondary mb-0">
+                                    {t('stats.dismissedNone')}
+                                </p>
+                            ) : (
+                                <p className="small mb-0">
+                                    {t('stats.dismissedTotal', { count: stats.dismissed.total })}
+                                    {': '}
+                                    {(
+                                        Object.entries(stats.dismissed.byReason) as [
+                                            keyof AdviceStats['dismissed']['byReason'],
+                                            number,
+                                        ][]
+                                    )
+                                        .filter(([, count]) => count > 0)
+                                        .sort((a, b) => b[1] - a[1])
+                                        .map(
+                                            ([reason, count]) =>
+                                                `${t(`stats.dismissedReasons.${reason}`)} ${count}`,
+                                        )
+                                        .join(', ')}
+                                </p>
+                            )}
+                        </div>
+
                         <div className="table-responsive">
                             <table className="table table-sm stats-table">
                                 <caption>{t('stats.sourcesCaption')}</caption>

@@ -28,6 +28,8 @@ export type Progress = Schemas['Progress'];
 export type Badge = Schemas['Badge'];
 export type BadgeId = Badge['id'];
 export type AdviceStats = Schemas['AdviceStats'];
+// Why a tip was waved away with "Niet voor mij" ('none' in the statistics means no reason given).
+export type DismissReason = Exclude<keyof AdviceStats['dismissed']['byReason'], 'none'>;
 export type SourceCount = Schemas['SourceCount'];
 export type AdviceSourceStats = Schemas['AdviceSourceStats'];
 export type LinkedTeacher = Schemas['LinkedTeacher'];

@@ -97,7 +97,7 @@ export async function fillAndSaveProfile(page: Page) {
 
     await page
         .getByRole('group', { name: /Wat is je leesniveau/ })
-        .getByLabel('3F', { exact: true })
+        .getByLabel('3F (taalniveau B2)', { exact: true })
         .check();
 
     // All material types, so the advice has enough titles to choose from.

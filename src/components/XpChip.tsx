@@ -8,8 +8,8 @@ import { useTranslation } from 'react-i18next';
 // the exact numbers are in the settings.
 export default function XpChip({ onOpen }: { onOpen: () => void }) {
     const { t } = useTranslation();
-    const { progress } = useProgress();
-    if (!progress) return null;
+    const { progress, gameVisible } = useProgress();
+    if (!progress || !gameVisible) return null;
     const badge = currentBadge(progress);
     const percent = percentToNext(progress);
     const style = { '--xp-progress': `${percent}%` } as CSSProperties;

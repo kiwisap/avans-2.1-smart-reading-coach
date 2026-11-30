@@ -437,6 +437,12 @@ $navbar-light-active-color: $forest;
 }
 
 // Small, equal-sized action buttons in card footers (add, read, remove).
+// A tip waved away with "Niet voor mij": quiet, so the remaining tips stand out.
+.dismissed-tip {
+    border-style: dashed;
+    background: transparent;
+}
+
 .card-actions {
     display: flex;
     flex-wrap: wrap;

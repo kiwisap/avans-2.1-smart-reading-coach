@@ -75,7 +75,7 @@ function ItemActions({ item, title, readXp, onToggle, onRate, onRemove }: ItemAc
 export default function ReadingListPage() {
     const { t } = useTranslation();
     const { items, error, notice, setStatus, rate, remove } = useReadingList();
-    const { progress } = useProgress();
+    const { progress, gameVisible } = useProgress();
     // The title Bo asks about. Kept after closing, so the dialog can close and give the focus back.
     const [rateTarget, setRateTarget] = useState<ReadingListItem | null>(null);
     const [rateOpen, setRateOpen] = useState(false);
@@ -151,7 +151,7 @@ export default function ReadingListPage() {
                                     style={{ width: `${percent}%` }}
                                 />
                             </div>
-                            {progress && (
+                            {progress && gameVisible && (
                                 <p className="small text-body-secondary mb-0 mt-2">
                                     {t('readingList.xpTip', {
                                         read: progress.rewards.read,

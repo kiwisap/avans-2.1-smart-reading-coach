@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ApiError, apiFetch } from '../api/client.ts';
+import { ApiError, apiFetch, errorMessage } from '../api/client.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import AddToListButton from '../components/AddToListButton.tsx';
 import Alert from '../components/Alert.tsx';
@@ -8,9 +8,10 @@ import BoSays from '../components/BoSays.tsx';
 import type { MascotMood } from '../components/Mascot.tsx';
 import BookCard from '../components/BookCard.tsx';
 import BookGrid from '../components/BookGrid.tsx';
+import DismissedTip from '../components/DismissedTip.tsx';
 import Skeleton from '../components/Skeleton.tsx';
 import { useReadingList } from '../hooks/useReadingList.ts';
-import type { Advice } from '../types/api.ts';
+import type { Advice, DismissReason, Suggestion } from '../types/api.ts';
 import { Trans, useTranslation } from 'react-i18next';
 
 export default function AdvicePage() {
@@ -20,6 +21,50 @@ export default function AdvicePage() {
     const [advice, setAdvice] = useState<Advice | null>(null);
     const [error, setError] = useState<ApiError | null>(null);
     const [reloadKey, setReloadKey] = useState(0); // raised by the retry button
+    // Tips waved away with "Niet voor mij" on this visit: book id to the reason (null: none yet).
+    // They stay on the page as a small card with an undo; the next advice leaves them out.
+    const [dismissed, setDismissed] = useState<Record<string, DismissReason | null>>({});
+    const [busyTip, setBusyTip] = useState<string | null>(null);
+    const [tipError, setTipError] = useState<string | null>(null);
+    const [tipNotice, setTipNotice] = useState<string | null>(null);
+
+    async function sendDismissal(book: Suggestion, reason: DismissReason | null) {
+        setBusyTip(book.id);
+        setTipError(null);
+        setTipNotice(null);
+        try {
+            await apiFetch(`/advice/${encodeURIComponent(book.id)}/dismissal`, {
+                method: 'POST',
+                token,
+                body: { reason },
+            });
+            setDismissed((current) => ({ ...current, [book.id]: reason }));
+        } catch (err: unknown) {
+            setTipError(errorMessage(err));
+        } finally {
+            setBusyTip(null);
+        }
+    }
+
+    async function undoDismissal(book: Suggestion) {
+        setBusyTip(book.id);
+        setTipError(null);
+        try {
+            await apiFetch(`/advice/${encodeURIComponent(book.id)}/dismissal`, {
+                method: 'DELETE',
+                token,
+            });
+            setDismissed((current) => {
+                const { [book.id]: _removed, ...rest } = current;
+                return rest;
+            });
+            setTipNotice(t('dismiss.restored', { title: book.title }));
+        } catch (err: unknown) {
+            setTipError(errorMessage(err));
+        } finally {
+            setBusyTip(null);
+        }
+    }
 
     useEffect(() => {
         let cancelled = false;
@@ -74,6 +119,8 @@ export default function AdvicePage() {
             {error && !noProfile && <Alert onRetry={retry}>{error.message}</Alert>}
             {readingList.error && <Alert>{readingList.error}</Alert>}
             {readingList.notice && <Alert type="success">{readingList.notice}</Alert>}
+            {tipError && <Alert>{tipError}</Alert>}
+            {tipNotice && <Alert type="success">{tipNotice}</Alert>}
 
             {!advice && !error && (
                 <Skeleton variant="cards" lines={3} label={t('advice.loading')} />
@@ -98,16 +145,44 @@ export default function AdvicePage() {
                         {t('advice.disclaimer')}
                     </p>
                     <BookGrid>
-                        {suggestions.map((book) => (
-                            <BookCard key={book.id} book={book} motivation={book.motivation}>
-                                <AddToListButton
+                        {suggestions.map((book) =>
+                            book.id in dismissed ? (
+                                <DismissedTip
+                                    key={book.id}
                                     book={book}
-                                    onList={readingList.bookIds.has(book.id)}
-                                    onAdd={(added) => readingList.add(added, 'advice')}
-                                    source="advice"
+                                    reason={dismissed[book.id] ?? null}
+                                    busy={busyTip === book.id}
+                                    onReason={(reason) => void sendDismissal(book, reason)}
+                                    onUndo={() => void undoDismissal(book)}
                                 />
-                            </BookCard>
-                        ))}
+                            ) : (
+                                <BookCard key={book.id} book={book} motivation={book.motivation}>
+                                    <AddToListButton
+                                        book={book}
+                                        onList={readingList.bookIds.has(book.id)}
+                                        onAdd={(added) => readingList.add(added, 'advice')}
+                                        source="advice"
+                                    />
+                                    {!readingList.bookIds.has(book.id) && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-link btn-sm text-body-secondary ms-auto"
+                                            disabled={busyTip === book.id}
+                                            aria-label={t('dismiss.buttonLabel', {
+                                                title: book.title,
+                                            })}
+                                            onClick={() => void sendDismissal(book, null)}
+                                        >
+                                            <i
+                                                className="bi bi-hand-thumbs-down me-1"
+                                                aria-hidden="true"
+                                            />
+                                            {t('dismiss.button')}
+                                        </button>
+                                    )}
+                                </BookCard>
+                            ),
+                        )}
                     </BookGrid>
                 </>
             )}

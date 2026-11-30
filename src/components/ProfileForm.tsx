@@ -1,5 +1,5 @@
 import { useEffect, useRef, type SubmitEventHandler } from 'react';
-import { goalLabel, lengthLabel, typeLabel } from '../i18n/labels.ts';
+import { goalLabel, lengthLabel, levelLabel, typeLabel } from '../i18n/labels.ts';
 import type { ProfileErrors, ProfileFormValues } from '../profile/profileDraft.ts';
 import type { ProfileOptions } from '../types/api.ts';
 import Button from './Button.tsx';
@@ -65,7 +65,7 @@ export default function ProfileForm({
                 name="languageLevel"
                 required
                 hint={t('profile.form.levelHint')}
-                options={toOptions(options.languageLevels)}
+                options={toOptions(options.languageLevels, levelLabel)}
                 value={values.languageLevel}
                 onChange={(value) => onChange('languageLevel', value)}
                 error={errors.languageLevel}

@@ -104,7 +104,7 @@ export default function SettingsPanel({ open, onClose }: SettingsPanelProps) {
     const openSettingsRef = useRef<HTMLButtonElement>(null);
     const backRef = useRef<HTMLButtonElement>(null);
     const shownView = useRef(view); // the view the focus was last moved for
-    const { progress } = useProgress();
+    const { progress, gameVisible, setGameVisible } = useProgress();
 
     const isStudent = user?.role === 'student';
 
@@ -382,26 +382,60 @@ export default function SettingsPanel({ open, onClose }: SettingsPanelProps) {
                                     <h3 id={`${titleId}-game`} className="settings-heading">
                                         {t('game.heading')}
                                     </h3>
-                                    <BadgeShelf progress={progress} />
-                                    <div className="mt-3">
-                                        <FoldHeading
-                                            id={`${titleId}-howto`}
-                                            title={t('game.howTo')}
+                                    {/* Not everyone likes a game (an adult NT2 student may find it
+                                        childish), so it can be switched off. */}
+                                    <div className="form-check form-switch mb-3">
+                                        <input
+                                            id={`${titleId}-game-switch`}
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                            checked={gameVisible}
+                                            aria-describedby={`${titleId}-game-hint`}
+                                            onChange={(event) =>
+                                                setGameVisible(event.target.checked)
+                                            }
+                                        />
+                                        <label
+                                            className="form-check-label"
+                                            htmlFor={`${titleId}-game-switch`}
                                         >
-                                            <ul className="xp-rewards list-unstyled mb-0">
-                                                {REWARDS.map((reward) => (
-                                                    <li key={reward}>
-                                                        <span>{t(`game.rewards.${reward}`)}</span>
-                                                        <span className="xp-hint">
-                                                            {t('game.gained', {
-                                                                xp: progress.rewards[reward],
-                                                            })}
-                                                        </span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </FoldHeading>
+                                            {t('game.showLabel')}
+                                        </label>
+                                        <div id={`${titleId}-game-hint`} className="form-text">
+                                            {t('game.showHint')}
+                                        </div>
                                     </div>
+                                    {gameVisible ? (
+                                        <BadgeShelf progress={progress} />
+                                    ) : (
+                                        <p className="small text-body-secondary mb-0">
+                                            {t('game.hidden')}
+                                        </p>
+                                    )}
+                                    {gameVisible && (
+                                        <div className="mt-3">
+                                            <FoldHeading
+                                                id={`${titleId}-howto`}
+                                                title={t('game.howTo')}
+                                            >
+                                                <ul className="xp-rewards list-unstyled mb-0">
+                                                    {REWARDS.map((reward) => (
+                                                        <li key={reward}>
+                                                            <span>
+                                                                {t(`game.rewards.${reward}`)}
+                                                            </span>
+                                                            <span className="xp-hint">
+                                                                {t('game.gained', {
+                                                                    xp: progress.rewards[reward],
+                                                                })}
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </FoldHeading>
+                                        </div>
+                                    )}
                                 </section>
                             )}
 

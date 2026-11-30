@@ -211,7 +211,7 @@
             "requiredNote": "Velden met een * zijn verplicht.",
             "fixFollowing": "Pas het volgende aan:",
             "levelLegend": "Wat is je leesniveau?",
-            "levelHint": "Weet je het niet zeker? Vraag het je docent.",
+            "levelHint": "Weet je het niet zeker? Vraag het je docent. Leer je Nederlands als tweede taal, kies dan op je taalniveau (A2 tot C1).",
             "typesLegend": "Wat voor soort teksten vind je leuk?",
             "topicsLegend": "Welke onderwerpen interesseren je?",
             "topicsHint": "Kies er maximaal {{max}}.",
@@ -273,7 +273,15 @@
             "nowLinked": "Je bent nu gekoppeld aan {{name}}.",
             "nowUnlinked": "Je bent niet meer gekoppeld aan {{name}}.",
             "done": "Klaar"
-        }
+        },
+        "stats": "{{read}} gelezen · {{onList}} op de leeslijst · {{xp}} veren",
+        "activeToday": "Vandaag actief",
+        "activeDaysAgo_one": "{{count}} dag geleden actief",
+        "activeDaysAgo_other": "{{count}} dagen geleden actief",
+        "neverActive": "Nog niet actief",
+        "attention": "Aandacht nodig",
+        "attentionHint": "Leerlingen die al {{days}} dagen of langer niets deden, staan bovenaan.",
+        "attentionLabel": "{{name}} heeft al {{days}} dagen of langer niets gedaan"
     },
     "studentDetail": {
         "back": "Terug naar je leerlingen",
@@ -339,19 +347,19 @@
         "level": {
             "question": "Hoe makkelijk gaat lezen voor jou?",
             "bubble": "Geen stress, dit is geen toets. Kies wat het best bij je past.",
-            "hint": "Twijfel je? Vraag je docent welk niveau je hebt.",
+            "hint": "Twijfel je? Vraag je docent welk niveau je hebt. Leer je Nederlands als tweede taal? Taalniveau A2 of B1 is Rustig aan, B2 is Gaat prima, C1 is Lezen is mijn ding.",
             "options": {
                 "2F": {
                     "title": "Rustig aan",
-                    "text": "Ik lees het liefst korte zinnen en makkelijke woorden (2F)"
+                    "text": "Ik lees het liefst korte zinnen en makkelijke woorden (2F, taalniveau A2 of B1)"
                 },
                 "3F": {
                     "title": "Gaat prima",
-                    "text": "Ik lees vlot, ook langere teksten (3F)"
+                    "text": "Ik lees vlot, ook langere teksten (3F, taalniveau B2)"
                 },
                 "3F+": {
                     "title": "Lezen is mijn ding",
-                    "text": "Moeilijke woorden en lange verhalen? Geen probleem (3F+)"
+                    "text": "Moeilijke woorden en lange verhalen? Geen probleem (3F+, taalniveau C1)"
                 }
             }
         },
@@ -563,7 +571,10 @@
                 "name": "Leeslegende"
             }
         },
-        "intro": "Bo is een uil. Voor alles wat je leest en doet krijg je een paar van zijn veren, en met genoeg veren verdien je een badge."
+        "intro": "Bo is een uil. Voor alles wat je leest en doet krijg je een paar van zijn veren, en met genoeg veren verdien je een badge.",
+        "showLabel": "Laat veren en badges zien",
+        "showHint": "Zet je dit uit, dan zie je geen veren, badges en meldingen meer. Je verdient ze nog wel, dus je kunt ze later weer aanzetten.",
+        "hidden": "Veren en badges staan uit."
     },
     "rating": {
         "title": "Wat vond je van {{title}}?",
@@ -640,6 +651,41 @@
             "rules": "Vaste regels"
         },
         "alsoSuggested_one": "{{count}} titel kwam via de catalogus op een leeslijst, terwijl Bo hem ook had getipt.",
-        "alsoSuggested_other": "{{count}} titels kwamen via de catalogus op een leeslijst, terwijl Bo ze ook had getipt."
+        "alsoSuggested_other": "{{count}} titels kwamen via de catalogus op een leeslijst, terwijl Bo ze ook had getipt.",
+        "dismissedTitle": "Niet voor mij",
+        "dismissedNone": "Nog geen tips weggeklikt.",
+        "dismissedTotal_one": "{{count}} tip weggeklikt",
+        "dismissedTotal_other": "{{count}} tips weggeklikt",
+        "dismissedReasons": {
+            "too_hard": "te moeilijk",
+            "too_long": "te lang",
+            "not_interested": "onderwerp spreekt niet aan",
+            "already_read": "al gelezen",
+            "other": "iets anders",
+            "none": "geen reden"
+        }
+    },
+    "levels": {
+        "2F": "2F (taalniveau A2 of B1)",
+        "3F": "3F (taalniveau B2)",
+        "3F+": "3F+ (taalniveau C1)"
+    },
+    "dismiss": {
+        "button": "Niet voor mij",
+        "buttonLabel": "{{title}} is niet voor mij",
+        "done": "Oké, deze laat ik voortaan weg.",
+        "why": "Wat paste er niet? Dan let ik daar beter op.",
+        "reasonsLabel": "Waarom past {{title}} niet?",
+        "thanks": "Bedankt, daar let ik op!",
+        "undo": "Ongedaan maken",
+        "undoLabel": "Zet {{title}} terug in je advies",
+        "restored": "\"{{title}}\" staat weer in je advies.",
+        "reasons": {
+            "too_hard": "Te moeilijk",
+            "too_long": "Te lang",
+            "not_interested": "Onderwerp spreekt me niet aan",
+            "already_read": "Al gelezen",
+            "other": "Iets anders"
+        }
     }
 }
